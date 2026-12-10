@@ -1,0 +1,43 @@
+! ============================================================
+! SW1 - Cisco 2960 Switch - LAN 1 (192.168.10.0/24)
+! Paste in Packet Tracer: SW1 > CLI tab
+! ============================================================
+enable
+configure terminal
+!
+hostname SW1
+no ip domain-lookup
+banner motd #Authorized access only - SW1#
+!
+enable secret class
+service password-encryption
+line console 0
+ password cisco
+ login
+ logging synchronous
+ exit
+line vty 0 15
+ password cisco
+ login
+ exit
+!
+! --- Management IP ---
+interface Vlan1
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 192.168.10.1
+!
+! --- Port descriptions ---
+interface GigabitEthernet0/1
+ description Uplink to R1 G0/0
+ exit
+interface FastEthernet0/1
+ description PC1
+ exit
+interface FastEthernet0/2
+ description PC2
+ exit
+!
+end
+write memory

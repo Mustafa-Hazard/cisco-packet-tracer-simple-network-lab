@@ -1,0 +1,56 @@
+! ============================================================
+! R1 - Cisco 2911 Router - Inter-LAN routing + DHCP server
+! Paste in Packet Tracer: R1 > CLI tab
+! ============================================================
+enable
+configure terminal
+!
+hostname R1
+no ip domain-lookup
+banner motd #Authorized access only - Simple Network Lab#
+!
+! --- Passwords (lab values) ---
+enable secret class
+service password-encryption
+line console 0
+ password cisco
+ login
+ logging synchronous
+ exit
+line vty 0 4
+ password cisco
+ login
+ transport input telnet ssh
+ exit
+!
+! --- LAN 1 (Sales) ---
+interface GigabitEthernet0/0
+ description Link to SW1 - LAN1 192.168.10.0/24
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+ exit
+!
+! --- LAN 2 (IT) ---
+interface GigabitEthernet0/1
+ description Link to SW2 - LAN2 192.168.20.0/24
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+ exit
+!
+! --- DHCP: reserve .1-.10 for infrastructure ---
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.20.1 192.168.20.10
+!
+ip dhcp pool LAN1
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 8.8.8.8
+ exit
+ip dhcp pool LAN2
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 8.8.8.8
+ exit
+!
+end
+write memory
